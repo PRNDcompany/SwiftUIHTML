@@ -2,6 +2,18 @@
 
 import SwiftUI
 import SwiftUIHTML
+#if os(macOS)
+import AppKit
+private typealias ExampleFont = NSFont
+#else
+#if os(macOS)
+import AppKit
+private typealias ExampleFont = NSFont
+#else
+import UIKit
+private typealias ExampleFont = UIFont
+#endif
+#endif
 
 struct ComplexHTMLSample: View {
     let html = """
@@ -91,21 +103,21 @@ struct ComplexHTMLSample: View {
                 Divider()
                 
                 // HTML 렌더링
-                HTMLView(html: html, parser: HTMLFuziParser())
+                HTMLView(html: html, parser: HTMLSwiftSoupParser())
                     .htmlEnvironment(\.configuration, .sample)
                     .htmlEnvironment(\.styleContainer, {
                         var container = HTMLStyleContainer()
-                        let font = UIFont.systemFont(ofSize: 14)
+                        let font = ExampleFont.systemFont(ofSize: 14)
                         container.uiFont = font
                         container.textLine = .lineHeight(font: font, lineHeight: 20)
                         container.lineBreakMode = .byWordWrapping
                         return container
                     }())
                     .padding()
-                    .background(Color(.systemBackground))
+                    .background(platformBackgroundColor)
                     .overlay(
                         RoundedRectangle(cornerRadius: 8)
-                            .stroke(Color(.systemGray5), lineWidth: 1)
+                            .stroke(Color.platformSystemGray5, lineWidth: 1)
                     )
                 
                 // 복잡성 설명
@@ -130,7 +142,7 @@ struct ComplexHTMLSample: View {
                         .font(.headline)
                     
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("1. HTML 문자열을 Fuzi로 파싱")
+                        Text("1. HTML 문자열을 SwiftSoup로 파싱")
                         Text("2. DOM 트리를 HTMLNode 구조로 변환")
                         Text("3. 각 요소의 속성과 스타일 추출")
                         Text("4. SwiftUI View 계층으로 렌더링")
@@ -178,15 +190,24 @@ struct ComplexHTMLSample: View {
 """)
                     .font(.system(.caption, design: .monospaced))
                     .padding()
-                    .background(Color(.systemGray6))
+                    .background(Color.platformSystemGray6)
                     .cornerRadius(8)
                 }
             }
             .padding()
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle("Complex HTML")
-        .navigationBarTitleDisplayMode(.inline)
+        .applyInlineNavigationTitleDisplayMode()
     }
+}
+
+private var platformBackgroundColor: Color {
+#if os(macOS)
+    return Color(nsColor: .windowBackgroundColor)
+#else
+    return Color(.systemBackground)
+#endif
 }
 
 #Preview {

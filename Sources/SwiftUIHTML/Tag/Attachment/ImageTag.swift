@@ -1,5 +1,6 @@
 //  Copyright © 2024 PRND. All rights reserved.
 import SwiftUI
+import NukeUI
 
 
 struct ImageTag: InlineAttachmentTag {
@@ -9,17 +10,53 @@ struct ImageTag: InlineAttachmentTag {
         self.attributes = attributes
     }
     var body: some View {
-        AsyncImage(url: attributes["src"]?.url) { phase in
-            switch phase {
-            case .success(let image):
-                ImageContainer(
-                    image: image,
-                    size: ElementSize(attributes: attributes)
-                )
-            default:
-                Color.clear
-                    .frame(width: 1, height: 1)
+        let size = ElementSize(attributes: attributes)
+        let url = attributes["src"]?.url
+        LazyImage(url: url, transaction: Transaction(animation: nil)) { state in
+            if let image = state.image {
+                ImageContainer(image: image, size: size)
+                    .onAppear {
+                        recordImageEvent("success", size: size)
+                    }
+            } else if state.error != nil {
+                ImagePlaceholder(size: size)
+                    .onAppear {
+                        recordImageEvent("failure", size: size)
+                    }
+            } else {
+                ImagePlaceholder(size: size)
+                    .onAppear {
+                        recordImageEvent("empty", size: size)
+                    }
             }
+        }
+        .onStart { _ in
+            ImageLoadTracker.shared.begin(url: url)
+        }
+        .onCompletion { _ in
+            ImageLoadTracker.shared.end(url: url)
+        }
+        .modifier(SizeModifier(size: size))
+    }
+
+    private func recordImageEvent(_ state: String, size: ElementSize) {
+        let src = attributes["src"]?.string ?? "-"
+        let width = attributes["width"]?.string ?? "-"
+        let height = attributes["height"]?.string ?? "-"
+        AttachmentDebugLogger.recordOnce(
+            "ImageTag:\(state):\(src)",
+            message: "[ImageTag] \(state) src=\(src) width=\(width) height=\(height) resolvedWidth=\(String(describing: size.width)) resolvedHeight=\(String(describing: size.height))"
+        )
+    }
+}
+
+private struct ImagePlaceholder: View {
+    let size: ElementSize
+    var body: some View {
+        if size.width == nil && size.height == nil {
+            Color.clear.frame(width: 1, height: 1)
+        } else {
+            Color.clear.modifier(SizeModifier(size: size))
         }
     }
 }

@@ -65,7 +65,7 @@ struct CSSStyleExample: View {
     
     var body: some View {
         ScrollView {
-            HTMLView(html: html, parser: HTMLFuziParser())
+            HTMLView(html: html, parser: HTMLSwiftSoupParser())
                 .htmlEnvironment(\.configuration, .default)
                 .padding()
         }
@@ -101,7 +101,7 @@ struct FontFamilyExample: View {
         """
     
     var body: some View {
-        HTMLView(html: html, parser: HTMLFuziParser())
+        HTMLView(html: html, parser: HTMLSwiftSoupParser())
             .htmlEnvironment(\.configuration, .default)
             .padding()
     }
@@ -127,13 +127,13 @@ struct StyleContainerExample: View {
     var body: some View {
         VStack(spacing: 30) {
             // 작은 폰트, 좁은 줄 간격
-            HTMLView(html: html, parser: HTMLFuziParser())
+            HTMLView(html: html, parser: HTMLSwiftSoupParser())
                 .htmlEnvironment(\.configuration, .default)
                 .htmlEnvironment(\.styleContainer, smallStyleContainer())
                 .border(Color.blue)
             
             // 큰 폰트, 넓은 줄 간격
-            HTMLView(html: html, parser: HTMLFuziParser())
+            HTMLView(html: html, parser: HTMLSwiftSoupParser())
                 .htmlEnvironment(\.configuration, .default)
                 .htmlEnvironment(\.styleContainer, largeStyleContainer())
                 .border(Color.green)
@@ -143,7 +143,11 @@ struct StyleContainerExample: View {
     
     func smallStyleContainer() -> HTMLStyleContainer {
         var container = HTMLStyleContainer()
+#if os(macOS)
+        let font = NSFont.systemFont(ofSize: 12)
+#else
         let font = UIFont.systemFont(ofSize: 12)
+#endif
         container.uiFont = font
         container.textLine = .lineHeight(font: font, lineHeight: 16)
         container.lineBreakMode = .byWordWrapping
@@ -152,7 +156,11 @@ struct StyleContainerExample: View {
     
     func largeStyleContainer() -> HTMLStyleContainer {
         var container = HTMLStyleContainer()
+#if os(macOS)
+        let font = NSFont.systemFont(ofSize: 18)
+#else
         let font = UIFont.systemFont(ofSize: 18)
+#endif
         container.uiFont = font
         container.textLine = .lineHeight(font: font, lineHeight: 28)
         container.lineBreakMode = .byWordWrapping
@@ -184,11 +192,15 @@ struct LineSpacingExample: View {
         VStack(spacing: 20) {
             Text("줄 높이 18pt")
                 .font(.caption)
-            HTMLView(html: html, parser: HTMLFuziParser())
+            HTMLView(html: html, parser: HTMLSwiftSoupParser())
                 .htmlEnvironment(\.configuration, .default)
                 .htmlEnvironment(\.styleContainer, {
                     var container = HTMLStyleContainer()
+#if os(macOS)
+                    let font = NSFont.systemFont(ofSize: 14)
+#else
                     let font = UIFont.systemFont(ofSize: 14)
+#endif
                     container.uiFont = font
                     container.textLine = .lineHeight(font: font, lineHeight: 18)
                     return container
@@ -197,11 +209,15 @@ struct LineSpacingExample: View {
             
             Text("줄 높이 24pt")
                 .font(.caption)
-            HTMLView(html: html, parser: HTMLFuziParser())
+            HTMLView(html: html, parser: HTMLSwiftSoupParser())
                 .htmlEnvironment(\.configuration, .default)
                 .htmlEnvironment(\.styleContainer, {
                     var container = HTMLStyleContainer()
+#if os(macOS)
+                    let font = NSFont.systemFont(ofSize: 14)
+#else
                     let font = UIFont.systemFont(ofSize: 14)
+#endif
                     container.uiFont = font
                     container.textLine = .lineHeight(font: font, lineHeight: 24)
                     return container
@@ -210,11 +226,16 @@ struct LineSpacingExample: View {
             
             Text("줄 간격 8pt")
                 .font(.caption)
-            HTMLView(html: html, parser: HTMLFuziParser())
+            HTMLView(html: html, parser: HTMLSwiftSoupParser())
                 .htmlEnvironment(\.configuration, .default)
                 .htmlEnvironment(\.styleContainer, {
                     var container = HTMLStyleContainer()
-                    container.uiFont = .systemFont(ofSize: 14)
+#if os(macOS)
+                    let font = NSFont.systemFont(ofSize: 14)
+#else
+                    let font = UIFont.systemFont(ofSize: 14)
+#endif
+                    container.uiFont = font
                     container.textLine = .lineSpacing(spacing: 8)
                     return container
                 }())
@@ -250,12 +271,17 @@ struct LineBreakModeExample: View {
         VStack(spacing: 20) {
             Text("단어 단위 줄바꿈 (byWordWrapping)")
                 .font(.caption)
-            HTMLView(html: html, parser: HTMLFuziParser())
+            HTMLView(html: html, parser: HTMLSwiftSoupParser())
                 .htmlEnvironment(\.configuration, .default)
                 .htmlEnvironment(\.styleContainer, {
                     var container = HTMLStyleContainer()
                     container.lineBreakMode = .byWordWrapping
-                    container.uiFont = .systemFont(ofSize: 14)
+#if os(macOS)
+                    let font = NSFont.systemFont(ofSize: 14)
+#else
+                    let font = UIFont.systemFont(ofSize: 14)
+#endif
+                    container.uiFont = font
                     return container
                 }())
                 .frame(width: 250)
@@ -263,12 +289,17 @@ struct LineBreakModeExample: View {
             
             Text("문자 단위 줄바꿈 (byCharWrapping)")
                 .font(.caption)
-            HTMLView(html: html, parser: HTMLFuziParser())
+            HTMLView(html: html, parser: HTMLSwiftSoupParser())
                 .htmlEnvironment(\.configuration, .default)
                 .htmlEnvironment(\.styleContainer, {
                     var container = HTMLStyleContainer()
                     container.lineBreakMode = .byCharWrapping
-                    container.uiFont = .systemFont(ofSize: 14)
+#if os(macOS)
+                    let font = NSFont.systemFont(ofSize: 14)
+#else
+                    let font = UIFont.systemFont(ofSize: 14)
+#endif
+                    container.uiFont = font
                     return container
                 }())
                 .frame(width: 250)
@@ -308,7 +339,7 @@ struct WordBreakExample: View {
     
     var body: some View {
         ScrollView {
-            HTMLView(html: html, parser: HTMLFuziParser())
+            HTMLView(html: html, parser: HTMLSwiftSoupParser())
                 .htmlEnvironment(\.configuration, .default)
                 .padding()
         }
@@ -362,7 +393,7 @@ struct BoxModelExample: View {
     
     var body: some View {
         ScrollView {
-            HTMLView(html: html, parser: HTMLFuziParser())
+            HTMLView(html: html, parser: HTMLSwiftSoupParser())
                 .htmlEnvironment(\.configuration, .default)
                 .padding()
         }
@@ -416,7 +447,7 @@ struct BorderStyleExample: View {
     
     var body: some View {
         ScrollView {
-            HTMLView(html: html, parser: HTMLFuziParser())
+            HTMLView(html: html, parser: HTMLSwiftSoupParser())
                 .htmlEnvironment(\.configuration, .default)
                 .padding()
         }
@@ -467,11 +498,15 @@ struct ComplexStyleExample: View {
     
     var body: some View {
         ScrollView {
-            HTMLView(html: html, parser: HTMLFuziParser())
+            HTMLView(html: html, parser: HTMLSwiftSoupParser())
                 .htmlEnvironment(\.configuration, .default)
                 .htmlEnvironment(\.styleContainer, {
                     var container = HTMLStyleContainer()
+#if os(macOS)
+                    let font = NSFont.systemFont(ofSize: 14)
+#else
                     let font = UIFont.systemFont(ofSize: 14)
+#endif
                     container.uiFont = font
                     container.textLine = .lineHeight(font: font, lineHeight: 20)
                     return container
@@ -514,7 +549,7 @@ struct StyleInheritanceExample: View {
     
     var body: some View {
         ScrollView {
-            HTMLView(html: html, parser: HTMLFuziParser())
+            HTMLView(html: html, parser: HTMLSwiftSoupParser())
                 .htmlEnvironment(\.configuration, .default)
                 .padding()
         }
@@ -535,3 +570,4 @@ struct StyleInheritanceExample: View {
 - HTMLStyleContainer is a global setting that affects all elements.
 - Inline styles have higher priority than HTMLStyleContainer settings.
 - Colors can use hex codes (#RRGGBB) or color names (red, blue, etc.).
+- For performance testing, use the Example app’s Testing section and the "Synthetic Stress" sample with higher section counts.

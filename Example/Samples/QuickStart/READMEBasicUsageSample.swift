@@ -45,11 +45,11 @@ struct READMEBasicUsageSample: View {
                     Text("Rendering Result")
                         .font(.headline)
                     
-                    HTMLView(html: renderingHTML, parser: HTMLFuziParser())
+                    HTMLView(html: renderingHTML, parser: HTMLSwiftSoupParser())
                         .htmlEnvironment(\.configuration, .sample)
                         .htmlEnvironment(\.styleContainer, createStyleContainer())
                         .padding()
-                        .background(Color(.systemGray6))
+                        .background(Color.platformSystemGray6)
                         .cornerRadius(8)
                 }
                 
@@ -70,12 +70,12 @@ struct READMEBasicUsageSample: View {
                     TextEditor(text: $htmlCode)
                         .font(.system(.body, design: .monospaced))
                         .padding(8)
-                        .background(Color(.systemGray6))
+                        .background(Color.platformSystemGray6)
                         .cornerRadius(8)
                         .frame(minHeight: 120)
                         .overlay(
                             RoundedRectangle(cornerRadius: 8)
-                                .stroke(Color(.systemGray4), lineWidth: 1)
+                                .stroke(Color.platformSystemGray4, lineWidth: 1)
                         )
                 }
                 
@@ -96,7 +96,7 @@ struct ContentView: View {
         \"\"\"
     
     var body: some View {
-        HTMLView(html: html, parser: HTMLFuziParser())
+        HTMLView(html: html, parser: HTMLSwiftSoupParser())
             .htmlEnvironment(\\.configuration, .default)
             .htmlEnvironment(\\.styleContainer, createStyleContainer())
     }
@@ -111,7 +111,7 @@ struct ContentView: View {
 """)
                     .font(.system(.caption, design: .monospaced))
                     .padding()
-                    .background(Color(.systemGray6))
+                    .background(Color.platformSystemGray6)
                     .cornerRadius(8)
                 }
                 
@@ -123,7 +123,7 @@ struct ContentView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("• Same example as basic usage in README.md")
                         Text("• Edit HTML directly and check results with 'Apply' button")
-                        Text("• Basic usage of HTMLView + HTMLFuziParser")
+                        Text("• Basic usage of HTMLView + HTMLSwiftSoupParser")
                         Text("• Font and line break settings with HTMLStyleContainer")
                     }
                     .font(.body)
@@ -162,9 +162,10 @@ struct ContentView: View {
                 }
             }
             .padding()
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle("README Basic Usage")
-        .navigationBarTitleDisplayMode(.inline)
+        .applyInlineNavigationTitleDisplayMode()
     }
 }
 

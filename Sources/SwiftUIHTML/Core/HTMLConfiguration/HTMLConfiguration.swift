@@ -2,13 +2,14 @@
 import SwiftUI
 
 
-public struct HTMLConfiguration: Sendable {
+public struct HTMLConfiguration: @unchecked Sendable {
     enum TagType {
         case block
         case inline
         case attachment
     }
 
+    public var collapseBlockMargins: Bool = false
     var dictionary: [String: HTMLTagElementable.Type] = [:]
     var dictionaryType: [String: TagType] = [:]
     var attributeStyle: any AttributeStyleable = EmptyAttributeStyle()
@@ -16,7 +17,7 @@ public struct HTMLConfiguration: Sendable {
     public init() {
         // 최소한 정의
         self = register(
-            tag: "div", "body", "p", "header", "main", "section", "footer", "h1", "h2",
+            tag: "html", "head", "div", "body", "p", "header", "main", "section", "footer", "h1", "h2",
             renderer: DefaultBlockTag.self
         )
         .register(
@@ -39,6 +40,11 @@ public struct HTMLConfiguration: Sendable {
             tag: "u",
             renderer: UnderlineTag.self
         )
+        .register(
+            tag: "rb", "rt", "rp", "rtc", "rbc",
+            renderer: DefaultInlineTag.self
+        )
+        .register(tag: "ruby", renderer: RubyTag.self)
         .register(tag: "img", renderer: ImageTag.self)
     }
 }
@@ -49,16 +55,59 @@ extension HTMLConfiguration {
         copy.attributeStyle = style
         return copy
     }
+
+    public func collapsingBlockMargins(_ enabled: Bool) -> Self {
+        var copy = self
+        copy.collapseBlockMargins = enabled
+        return copy
+    }
+}
+
+extension HTMLConfiguration {
+    @inline(__always)
+    func cacheKey() -> Int {
+        var hasher = Hasher()
+        hasher.combine(ObjectIdentifier(type(of: attributeStyle)))
+
+        if !dictionaryType.isEmpty {
+            for key in dictionaryType.keys.sorted() {
+                hasher.combine(key)
+                if let type = dictionaryType[key] {
+                    switch type {
+                    case .block: hasher.combine(1)
+                    case .inline: hasher.combine(2)
+                    case .attachment: hasher.combine(3)
+                    }
+                } else {
+                    hasher.combine(0)
+                }
+            }
+        }
+
+        if !dictionary.isEmpty {
+            for key in dictionary.keys.sorted() {
+                hasher.combine(key)
+                if let renderer = dictionary[key] {
+                    hasher.combine(ObjectIdentifier(renderer))
+                } else {
+                    hasher.combine(0)
+                }
+            }
+        }
+        return hasher.finalize()
+    }
 }
 
 
 // MARK: - Internal Helper
 @MainActor
 extension HTMLConfiguration {
+    @inline(__always)
     func tagType(of tag: String) -> TagType? {
         dictionaryType[tag]
     }
 
+    @inline(__always)
     func applyStyles(tag: String, attributes: [String: AttributeValue], to styleContainer: inout HTMLStyleContainer) {
         attributeStyle.applyStyles(attributes: attributes, to: &styleContainer)
         dictionary[tag]?.applyStyles(with: attributes, to: &styleContainer)
@@ -68,6 +117,8 @@ extension HTMLConfiguration {
     func createBlock(element: BlockElement) -> some View {
         if let view = dictionary[element.tag] as? any BlockTag.Type  {
             AnyView(view.init(element: element))
+        } else {
+            AnyView(HTMLBlock(element: element))
         }
     }
 

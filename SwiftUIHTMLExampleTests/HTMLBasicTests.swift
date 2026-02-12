@@ -1,10 +1,10 @@
 //  Copyright © 2025 PRND. All rights reserved.
+#if os(iOS)
 import SwiftUI
 import Testing
 
 @testable import SwiftUIHTML
 @testable import SwiftUIHTMLExample
-import SnapshotTesting
 
 class HTMLBasicTests {
     
@@ -49,13 +49,18 @@ class HTMLBasicTests {
             <p>&copy; 2025 Basic HTML Test Page</p>
         </footer>
         """
-        let view = HTMLView(html: html, parser: HTMLFuziParser())
+        let view = HTMLView(html: html, parser: HTMLSwiftSoupParser())
             .htmlEnvironment(\.configuration, .sample)
             .htmlEnvironment(\.styleContainer, .sample(by: lineBreakMode))
             .frame(width: 375)
             .fixedSize(horizontal: true, vertical: false)
 
-        assertSnapshot(of: view, as: .image, named: "\(lineBreakMode)")
+        try? await ViewSnapshotTester.snapshot(
+            of: view,
+            named: "\(lineBreakMode)",
+            html: html,
+            sleep: .seconds(2)
+        )
     }
 
     @MainActor
@@ -75,12 +80,17 @@ class HTMLBasicTests {
         외관과 실내 컨디션이 깔끔한 차량입니다.
         파노라믹 글라스 루프가 적용되어 개방감 있는 가능합니다.</p>
         """
-        let view = HTMLView(html: html, parser: HTMLFuziParser())
+        let view = HTMLView(html: html, parser: HTMLSwiftSoupParser())
             .htmlEnvironment(\.configuration, .sample)
             .htmlEnvironment(\.styleContainer, .sample(by: lineBreakMode))
             .frame(width: 233, alignment: .leading)
             .fixedSize(horizontal: true, vertical: false)
-        assertSnapshot(of: view, as: .image, named: "\(lineBreakMode)")
+        try? await ViewSnapshotTester.snapshot(
+            of: view,
+            named: "\(lineBreakMode)",
+            html: html,
+            sleep: .seconds(2)
+        )
     }
 
     @MainActor
@@ -133,7 +143,7 @@ class HTMLBasicTests {
             <p>&copy; 2025 HTML Nesting Test Page</p>
         </footer>
         """
-        let view = HTMLView(html: html, parser: HTMLFuziParser())
+        let view = HTMLView(html: html, parser: HTMLSwiftSoupParser())
             .htmlEnvironment(\.configuration, .sample)
             .htmlEnvironment(\.styleContainer, .sample(by: lineBreakMode))
             .frame(width: width)
@@ -142,6 +152,7 @@ class HTMLBasicTests {
         try? await ViewSnapshotTester.snapshot(
             of: view,
             named: "\(Int(width)),\(lineBreakMode)",
+            html: html,
             sleep: .seconds(2)
         )
     }
@@ -156,7 +167,7 @@ class HTMLBasicTests {
         <span style="font-family: 'SpoqaHanSansNeo-Regular'"> 가나다라ja12 <img src="https://picsum.photos/id/237/12/12" width="12" height="12" > </span>
         </p>
         """
-        let view = HTMLView(html: html, parser: HTMLFuziParser())
+        let view = HTMLView(html: html, parser: HTMLSwiftSoupParser())
             .htmlEnvironment(\.configuration, .sample)
             .htmlEnvironment(\.styleContainer, .sample(by: .byCharWrapping))
             .frame(width: 375)
@@ -172,6 +183,7 @@ class HTMLBasicTests {
 
         try? await ViewSnapshotTester.snapshot(
             of: view,
+            html: html,
             sleep: .seconds(3)
         )
     }
@@ -218,12 +230,17 @@ class HTMLBasicTests {
             <p>&copy; 2025 Basic HTML Test Page</p>
         </footer>
         """
-        let view = HTMLView(html: html, parser: HTMLFuziParser())
+        let view = HTMLView(html: html, parser: HTMLSwiftSoupParser())
             .htmlEnvironment(\.configuration, .sample)
             .htmlEnvironment(\.styleContainer, .sample(by: lineBreakMode))
             .frame(width: 375)
             .fixedSize(horizontal: true, vertical: false)
-        assertSnapshot(of: view, as: .image, named: "\(lineBreakMode)")
+        try? await ViewSnapshotTester.snapshot(
+            of: view,
+            named: "\(lineBreakMode)",
+            html: html,
+            sleep: .seconds(2)
+        )
     }
 
     @MainActor
@@ -246,7 +263,7 @@ class HTMLBasicTests {
         <p>Consecutive images: <img src="https://picsum.photos/id/102/16/16" width="16" height="16" /><img src="https://picsum.photos/id/104/20/20" width="20" height="20" /><img src="https://picsum.photos/id/106/24/24" width="24" height="24" /> positioned adjacently like this.</p>
         """
         
-        let view = HTMLView(html: html, parser: HTMLFuziParser())
+        let view = HTMLView(html: html, parser: HTMLSwiftSoupParser())
             .htmlEnvironment(\.configuration, .sample)
             .htmlEnvironment(\.styleContainer, .sample(by: .byWordWrapping))
             .frame(width: 375)
@@ -255,6 +272,7 @@ class HTMLBasicTests {
         try? await ViewSnapshotTester.snapshot(
             of: view,
             named: "imagePositionAndLineHeight",
+            html: html,
             sleep: .seconds(2)
         )
     }
@@ -276,7 +294,7 @@ class HTMLBasicTests {
         Thisishowaverylongtextwithconsecutiveimageswillbehaveinlinebreakingscenarios.</p>
         """
         
-        let view = HTMLView(html: html, parser: HTMLFuziParser())
+        let view = HTMLView(html: html, parser: HTMLSwiftSoupParser())
             .htmlEnvironment(\.configuration, .sample)
             .htmlEnvironment(\.styleContainer, .sample(by: .byCharWrapping))
             .frame(width: 350)
@@ -285,6 +303,7 @@ class HTMLBasicTests {
         try? await ViewSnapshotTester.snapshot(
             of: view,
             named: "nonEnglishTextWithImages",
+            html: html,
             sleep: .seconds(3)
         )
     }
@@ -303,13 +322,18 @@ class HTMLBasicTests {
         verylongEnglishwordsthatwillneedtobreakacrosslinesexample with <img src="https://picsum.photos/id/102/16/16" width="16" height="16" /> images included in the middle.</p>
         """
         
-        let view = HTMLView(html: html, parser: HTMLFuziParser())
+        let view = HTMLView(html: html, parser: HTMLSwiftSoupParser())
             .htmlEnvironment(\.configuration, .sample)
             .htmlEnvironment(\.styleContainer, .sample(by: lineBreakMode))
             .frame(width: 280)
             .fixedSize(horizontal: false, vertical: true)
 
-        assertSnapshot(of: view, as: .image, named: "longWordsWithImages_\(lineBreakMode)")
+        try? await ViewSnapshotTester.snapshot(
+            of: view,
+            named: "longWordsWithImages_\(lineBreakMode)",
+            html: html,
+            sleep: .seconds(2)
+        )
     }
 
     @MainActor
@@ -339,7 +363,7 @@ class HTMLBasicTests {
         </section>
         """
         
-        let view = HTMLView(html: html, parser: HTMLFuziParser())
+        let view = HTMLView(html: html, parser: HTMLSwiftSoupParser())
             .htmlEnvironment(\.configuration, .sample)
             .htmlEnvironment(\.styleContainer, .sample(by: .byWordWrapping))
             .frame(width: 375)
@@ -348,6 +372,7 @@ class HTMLBasicTests {
         try? await ViewSnapshotTester.snapshot(
             of: view,
             named: "complexImageLayout",
+            html: html,
             sleep: .seconds(3)
         )
     }
@@ -447,14 +472,318 @@ class HTMLBasicTests {
         </body>
         """
 
-        let view = HTMLView(html: html, parser: HTMLFuziParser())
+        let view = HTMLView(html: html, parser: HTMLSwiftSoupParser())
             .htmlEnvironment(\.configuration, .sample)
             .htmlEnvironment(\.styleContainer, .sample(by: .byWordWrapping))
             .frame(width: 375)
             .fixedSize(horizontal: true, vertical: false)
-        assertSnapshot(of: view, as: .image)
+            .background(WordBrekFrameReporter(label: "HTMLView"))
+            .coordinateSpace(name: "WordBrekSpace")
+            .background(WordBrekFrameReporter(label: "Root"))
+        try? await ViewSnapshotTester.snapshot(
+            of: view,
+            html: html,
+            sleep: .seconds(2)
+        )
+    }
+
+    @MainActor
+    @Test("Yomitan entry snapshot")
+    func testYomitanEntrySnapshot() async throws {
+        let html = """
+        <div class="yomitan-entry" style="line-height: 1.4">
+            <div class="yomitan-headword" style="margin-bottom: 4">
+                <span class="yomitan-expression">場面</span>
+                <span class="yomitan-reading" style="margin-left: 4">[ばめん]</span>
+            </div>
+            <div class="yomitan-dictionary-title" style="margin-bottom: 4">JMdict [2026-01-17]</div>
+            <div class="yomitan-glossary">
+                <div class="yomitan-glossary-item" style="margin-bottom: 4">
+                    <ul lang="en" data-content="glossary" style="list-style-type:circle;">
+                        <li>scene</li>
+                        <li>setting</li>
+                        <li>place (where something happens)</li>
+                        <li>scenario</li>
+                        <li>case</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        """
+
+        let view = HTMLView(html: html, parser: HTMLSwiftSoupParser())
+            .htmlEnvironment(\.configuration, .sample)
+            .htmlEnvironment(\.styleContainer, .sample(by: .byWordWrapping))
+            .frame(width: 320)
+            .fixedSize(horizontal: false, vertical: true)
+
+        try await ViewSnapshotTester.snapshot(
+            of: view,
+            named: "yomitanEntry",
+            html: html,
+            sleep: .seconds(2)
+        )
+    }
+
+    @MainActor
+    @Test("Ruby annotation snapshot")
+    func testRubyAnnotationSnapshot() async throws {
+        let html = """
+        <div style="font-size: 26px; line-height: 1.5;">
+            <p style="margin: 0 0 8px 0; font-weight: 600;">Ruby annotation demo</p>
+            <p style="margin: 0 0 10px 0;">
+                <ruby style="ruby-position: over;">
+                    漢字<rt style="font-size: 0.6em; color: #1b5e20;">かんじ</rt>
+                </ruby>
+                を読む
+            </p>
+            <p style="margin: 0;">
+                <ruby style="ruby-position: under;">
+                    東京<rt style="font-size: 0.55em; color: #0d47a1;">とうきょう</rt>
+                </ruby>
+                <span style="font-size: 20px;">travel</span>
+            </p>
+        </div>
+        """
+
+        let view = HTMLView(html: html, parser: HTMLSwiftSoupParser())
+            .htmlEnvironment(\.configuration, .sample)
+            .htmlEnvironment(\.styleContainer, .sample(by: .byWordWrapping))
+            .frame(width: 320)
+            .fixedSize(horizontal: false, vertical: true)
+
+        writeHTMLArtifact(
+            html,
+            testName: "testRubyAnnotationSnapshot",
+            name: "rubyAnnotation"
+        )
+        try await ViewSnapshotTester.snapshot(
+            of: view,
+            named: "rubyAnnotation",
+            html: html,
+            sleep: .seconds(2)
+        )
+    }
+
+    @MainActor
+    @Test("Ruby annotation snapshot (vanilla)")
+    func testRubyAnnotationSnapshotVanilla() async throws {
+        let html = """
+        <div style="font-size: 22px; line-height: 1.5;">
+            <p style="margin: 0 0 8px 0;">Ruby annotation vanilla</p>
+            <p style="margin: 0 0 8px 0;">
+                <ruby>漢字<rt>かんじ</rt></ruby>を読む
+            </p>
+            <p style="margin: 0;">
+                <ruby>東京<rt>とうきょう</rt></ruby>travel
+            </p>
+        </div>
+        """
+
+        let view = HTMLView(html: html, parser: HTMLSwiftSoupParser())
+            .htmlEnvironment(\.configuration, .sample)
+            .htmlEnvironment(\.styleContainer, .sample(by: .byWordWrapping))
+            .frame(width: 320)
+            .fixedSize(horizontal: false, vertical: true)
+
+        writeHTMLArtifact(
+            html,
+            testName: "testRubyAnnotationSnapshotVanilla",
+            name: "rubyAnnotationVanilla"
+        )
+        try await ViewSnapshotTester.snapshot(
+            of: view,
+            named: "rubyAnnotationVanilla",
+            html: html,
+            sleep: .seconds(2)
+        )
+    }
+
+    @MainActor
+    @Test("Margin square snapshot")
+    func testMarginSquareSnapshot() async throws {
+        let font = UIFont.systemFont(ofSize: 12)
+        var style = HTMLStyleContainer()
+        style.uiFont = font
+        style.textLine = .lineSpacing(spacing: 0)
+        style.lineBreakMode = .byWordWrapping
+        let html = "<body style=\"margin: 20px;\"><div style=\"width: 20px; height: 20px; background-color: black\"></div></body>"
+
+        let view = HTMLView(html: html, parser: HTMLSwiftSoupParser())
+            .htmlEnvironment(\.configuration, .sample)
+            .htmlEnvironment(\.styleContainer, style)
+            .frame(width: 200, alignment: .topLeading)
+            .fixedSize(horizontal: false, vertical: true)
+
+        try await ViewSnapshotTester.snapshot(
+            of: view,
+            named: "marginSquare",
+            html: html,
+            sleep: .seconds(2)
+        )
+    }
+
+    @MainActor
+    @Test("Double margin square stack")
+    func testDoubleMarginSquares() async throws {
+        let html = """
+        <body style="margin: 20px;">
+            <div style="width: 200px; height: 200px; margin: 20px 0; background-color: black"></div>
+            <div style="width: 200px; height: 200px; margin: 20px 0; background-color: black"></div>
+        </body>
+        """
+
+        let configuration = HTMLConfiguration.sample.collapsingBlockMargins(true)
+        let view = HTMLView(html: html, parser: HTMLSwiftSoupParser())
+            .htmlEnvironment(\.configuration, configuration)
+            .htmlEnvironment(\.styleContainer, .sample(by: .byWordWrapping))
+            .frame(width: 240, alignment: .topLeading)
+            .fixedSize(horizontal: false, vertical: true)
+
+        try await ViewSnapshotTester.snapshot(
+            of: view,
+            named: "doubleMarginSquares",
+            html: html,
+            sleep: .seconds(2)
+        )
+    }
+
+    @MainActor
+    @Test("List item square snapshot")
+    func testListItemSquareSnapshot() async throws {
+        let html = "<body><ul><li><img src=\"https://dummyimage.com/10x10/000/000.png\" width=\"10\" height=\"10\" /></li></ul></body>"
+
+        let view = HTMLView(html: html, parser: HTMLSwiftSoupParser())
+            .htmlEnvironment(\.configuration, .sample)
+            .htmlEnvironment(\.styleContainer, .sample(by: .byWordWrapping))
+            .frame(width: 200, alignment: .topLeading)
+            .fixedSize(horizontal: false, vertical: true)
+
+        try await ViewSnapshotTester.snapshot(
+            of: view,
+            named: "listItemSquare",
+            html: html,
+            sleep: .seconds(2)
+        )
+    }
+
+    @MainActor
+    @Test("Bullet image alignment")
+    func testBulletImageAlignment() async throws {
+        let html = """
+        <main>
+            <section>
+                <ul>
+                    <li>O&nbsp;<a href=\"#\" style=\"text-decoration:none\">O</a></li>
+                </ul>
+            </section>
+        </main>
+        """
+
+        let view = HTMLView(html: html, parser: HTMLSwiftSoupParser())
+            .htmlEnvironment(\.configuration, .sample)
+            .htmlEnvironment(\.styleContainer, .sample(by: .byWordWrapping))
+            .frame(width: 320, alignment: .topLeading)
+            .fixedSize(horizontal: false, vertical: true)
+
+        try await ViewSnapshotTester.snapshot(
+            of: view,
+            named: "bulletImageAlignment",
+            html: html,
+            sleep: .seconds(2)
+        )
     }
 }
+
+private struct WordBrekFrameReporter: View {
+    let label: String
+
+    var body: some View {
+        GeometryReader { proxy in
+            let snapshot = WordBrekFrameSnapshot(
+                size: proxy.size,
+                local: proxy.frame(in: .local),
+                named: proxy.frame(in: .named("WordBrekSpace")),
+                global: proxy.frame(in: .global)
+            )
+            Color.clear
+                .modifier(OnChangeViewModifier(of: snapshot, initial: true) { _, newValue in
+                    AttachmentDebugLogger.record(
+                        "[WordBrek] \(label) size=\(newValue.size) local=\(newValue.local) named=\(newValue.named) global=\(newValue.global)"
+                    )
+                })
+        }
+    }
+}
+
+private struct WordBrekAttributeStyler: AttributeStyleable {
+    private let fallback = DefaultAttributeStyler()
+
+    func layoutStyle(attributes: [String : AttributeValue]) -> some ViewModifier {
+        fallback.layoutStyle(attributes: attributes)
+    }
+
+    func applyStyles(attributes: [String : AttributeValue], to styleContainer: inout HTMLStyleContainer) {
+        guard let cssStyle = attributes["style"]?.cssStyle else { return }
+
+        if let color = cssStyle["color"]?.toColor() {
+            styleContainer.foregroundColor = color
+        }
+
+        if let color = cssStyle["background-color"]?.toColor() {
+            styleContainer.backgroundColor = color
+        }
+
+        if let rawLineHeight = cssStyle["line-height"]?.string,
+           let font = styleContainer.uiFont,
+           let lineHeight = resolveLineHeightWordBrek(rawLineHeight, font: font) {
+            styleContainer.textLine = .lineHeight(font: font, lineHeight: lineHeight)
+        } else if let lineSpacing = cssStyle["line-spacing"]?.cgFloat {
+            styleContainer.textLine = .lineSpacing(spacing: lineSpacing)
+        }
+
+        if cssStyle["font-family"]?.string != nil,
+           let current = styleContainer.uiFont,
+           let arial = PlatformFont(name: "ArialMT", size: current.pointSize) {
+            styleContainer.uiFont = arial
+        }
+
+        // Intentionally ignore word-break for WordBrek baseline alignment.
+    }
+}
+
+private func resolveLineHeightWordBrek(_ rawValue: String, font: PlatformFont) -> CGFloat? {
+    let trimmed = ASCIIWhitespace.trim(rawValue)
+    guard !trimmed.isEmpty else { return nil }
+    let value = String(trimmed)
+    let lowered = value.lowercased()
+
+    if lowered == "normal" || lowered == "inherit" || lowered == "initial" || lowered == "unset" {
+        return font.manabiLineHeight
+    }
+
+    if lowered.hasSuffix("px")
+        || lowered.hasSuffix("pt")
+        || lowered.hasSuffix("em")
+        || lowered.hasSuffix("rem")
+        || lowered.hasSuffix("%") {
+        return CSSFontUtility.parseSize(fromFontSize: value, baseSize: font.pointSize)
+    }
+
+    if let multiplier = Double(lowered) {
+        return font.pointSize * CGFloat(multiplier)
+    }
+
+    return nil
+}
+
+private struct WordBrekFrameSnapshot: Equatable {
+    let size: CGSize
+    let local: CGRect
+    let named: CGRect
+    let global: CGRect
+}
+#endif
 
 
 extension UIView {
@@ -466,6 +795,40 @@ extension UIView {
             leadingAnchor.constraint(equalTo: superview.leadingAnchor, constant: leadingInset)
         ])
     }
+}
+
+private func writeHTMLArtifact(_ html: String, testName: String, name: String) {
+    let root = ProcessInfo.processInfo.environment["SNAPSHOT_ARTIFACTS"]
+        ?? "/tmp/swiftuihtml-ios-artifacts"
+    let safeTestName = sanitizeSnapshotComponent(testName)
+    let safeName = sanitizeSnapshotComponent(name)
+    let artifactDir = URL(fileURLWithPath: root, isDirectory: true)
+        .appendingPathComponent("HTMLBasicTests")
+    let htmlURL = artifactDir
+        .appendingPathComponent("\(safeTestName).\(safeName)")
+        .appendingPathExtension("html")
+    do {
+        try FileManager.default.createDirectory(
+            at: artifactDir,
+            withIntermediateDirectories: true
+        )
+        try html.write(to: htmlURL, atomically: true, encoding: .utf8)
+    } catch {
+        AttachmentDebugLogger.record("[Snapshot] html artifact write failed \(error.localizedDescription)")
+    }
+}
+
+private func sanitizeSnapshotComponent(_ string: String) -> String {
+    let sanitized = string.replacingOccurrences(
+        of: "\\W+",
+        with: "-",
+        options: .regularExpression
+    )
+    return sanitized.replacingOccurrences(
+        of: "^-|-$",
+        with: "",
+        options: .regularExpression
+    )
 }
 
 extension HTMLStyleContainer {

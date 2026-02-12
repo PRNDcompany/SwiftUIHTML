@@ -16,7 +16,7 @@ extension LineBreakMode {
             return text.byCharWrapping()
         case .byWordWrapping:
             return text
-        case .custom(let id, let transform):
+        case .custom(_, let transform):
             return transform(text)
         }
     }
@@ -37,6 +37,20 @@ extension LineBreakMode: Equatable, CustomStringConvertible {
         case .byCharWrapping: return "byCharWrapping"
         case .byWordWrapping: return "byWordWrapping"
         case .custom(let id, _): return id
+        }
+    }
+}
+
+extension LineBreakMode: Hashable {
+    public func hash(into hasher: inout Hasher) {
+        switch self {
+        case .byCharWrapping:
+            hasher.combine(0)
+        case .byWordWrapping:
+            hasher.combine(1)
+        case .custom(let id, _):
+            hasher.combine(2)
+            hasher.combine(id)
         }
     }
 }

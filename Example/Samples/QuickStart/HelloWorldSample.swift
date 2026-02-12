@@ -27,11 +27,11 @@ struct HelloWorldSample: View {
                 Divider()
                 
                 // HTML rendering
-                HTMLView(html: html, parser: HTMLFuziParser())
+                HTMLView(html: html, parser: HTMLSwiftSoupParser())
                     .htmlEnvironment(\.configuration, .sample)
                     .htmlEnvironment(\.styleContainer, .sample(by: .byWordWrapping))
                     .padding()
-                    .background(Color(.systemGray6))
+                    .background(Color.platformSystemGray6)
                     .cornerRadius(8)
                 
                 // Code
@@ -46,13 +46,13 @@ let html = \"\"\"
     <p>This is the simplest HTML rendering example.</p>
 \"\"\"
 
-HTMLView(html: html, parser: HTMLFuziParser())
+HTMLView(html: html, parser: HTMLSwiftSoupParser())
     .htmlEnvironment(\\.configuration, .sample)
     .htmlEnvironment(\\.styleContainer, .sample(by: .byWordWrapping))
 """)
                     .font(.system(.body, design: .monospaced))
                     .padding()
-                    .background(Color(.systemGray6))
+                    .background(Color.platformSystemGray6)
                     .cornerRadius(8)
                 }
                 
@@ -63,7 +63,7 @@ HTMLView(html: html, parser: HTMLFuziParser())
                     
                     VStack(alignment: .leading, spacing: 4) {
                         Text("• HTMLView: Main component for rendering HTML")
-                        Text("• HTMLFuziParser: Parser using the Fuzi library")
+                        Text("• HTMLSwiftSoupParser: Parser using the SwiftSoup library")
                         Text("• .sample: Default configuration for examples")
                         Text("• .byWordWrapping: Word-based line breaking")
                     }
@@ -71,9 +71,10 @@ HTMLView(html: html, parser: HTMLFuziParser())
                 }
             }
             .padding()
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle("Hello SwiftUIHTML")
-        .navigationBarTitleDisplayMode(.inline)
+        .applyInlineNavigationTitleDisplayMode()
     }
 }
 
